@@ -14,14 +14,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Select Xcode Version
+      - name: Build & Package spotibai IPA
         run: |
-          if [ -d /Applications/Xcode_15.4.app ]; then
-            sudo xcode-select -switch /Applications/Xcode_15.4.app
+          PROJ_PATH=$(find . -maxdepth 3 -name "SPOPUDAY.xcodeproj" | head -n 1)
+          if [ -z "$PROJ_PATH" ]; then
+            echo "Could not find SPOPUDAY.xcodeproj!"
+            ls -la
+            exit 1
           fi
+          PROJ_DIR=$(dirname "$PROJ_PATH")
+          echo "Found project in: $PROJ_DIR"
+          cd "$PROJ_DIR"
 
-      - name: Build spotibai iOS App
-        run: |
           xcodebuild clean build \
             -project SPOPUDAY.xcodeproj \
             -scheme SPOPUDAY \
@@ -32,12 +36,10 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
 
-      - name: Package IPA
-        run: |
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/SPOPUDAY.app Payload/spotibai.app
-          zip -r spotibai.ipa Payload
-          ls -lh spotibai.ipa
+          zip -r "$GITHUB_WORKSPACE/spotibai.ipa" Payload
+          ls -lh "$GITHUB_WORKSPACE/spotibai.ipa"
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
@@ -45,4 +47,3 @@ jobs:
           name: spotibai-iOS-IPA
           path: spotibai.ipa
           retention-days: 14
-
