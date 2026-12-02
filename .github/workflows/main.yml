@@ -1,0 +1,50 @@
+name: Build spotibai iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build iOS IPA
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: iOS
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Select Xcode Version
+        run: |
+          if [ -d /Applications/Xcode_15.4.app ]; then
+            sudo xcode-select -switch /Applications/Xcode_15.4.app
+          fi
+
+      - name: Build spotibai iOS App
+        run: |
+          xcodebuild clean build \
+            -project SPOPUDAY.xcodeproj \
+            -scheme SPOPUDAY \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/SPOPUDAY.app Payload/spotibai.app
+          zip -r spotibai.ipa Payload
+          ls -lh spotibai.ipa
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotibai-iOS-IPA
+          path: iOS/spotibai.ipa
+          retention-days: 14
