@@ -8,10 +8,7 @@ on:
 jobs:
   build:
     name: Build iOS IPA
-    runs-on: macos-14
-    defaults:
-      run:
-        working-directory: iOS
+    runs-on: macos-15
 
     steps:
       - name: Checkout code
@@ -46,5 +43,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: spotibai-iOS-IPA
-          path: iOS/spotibai.ipa
+          path: spotibai.ipa
           retention-days: 14
+
